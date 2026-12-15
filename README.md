@@ -9,14 +9,14 @@ Source-available Linux client agent for autonomous CVE & vendor-native vulnerabi
 
 ## Trust & Component Architecture
 
-Sysadmins and CISOs run Exultia with `root` privileges. Publishing the complete daemon source permanently under **Elastic License 2.0 (`Elastic-2.0`)** lets your security team inspect every line of privileged host execution code and verify reproducible builds against our signed SLSA L2 DSSE release attestations—while keeping our proprietary intelligence engine private:
+Sysadmins and CISOs run Exultia with `root` privileges. Publishing the complete daemon source under **Elastic License 2.0 (`Elastic-2.0`)** lets your security team inspect every line of host execution code and verify reproducible builds against our signed SLSA L2 DSSE release attestations:
 
 | Component | Repository / Model | Scope |
 | --- | --- | --- |
 | **Linux Host Daemon (`exultia` / `xul`)** | **This repository (`Elastic-2.0`)** | Client patching engine, zero-shell typed primitives, Ed25519/DSSE verifier, TUF self-update client, SQLite rollback ledger, 78-control Linux drift engine, redacted relay client |
 | **Windows Server Host Daemon (`exultia.exe`)** | [`exultia-tech/windows`](https://github.com/exultia-tech/windows) (`Elastic-2.0`) | Native PE32+ Windows Server 2016–2025 daemon (WUA COM, IIS/HTTP.sys/SMB/IPv6 typed primitives, registry rollback) |
 | **Unified Proof & 9-Gate CI Hub** | [`exultia-tech/demo`](https://github.com/exultia-tech/demo) (`GPL-3.0-or-later`) | Centralized GitHub Actions proofs: SLSA L2 DSSE release verification, reproducible source builds of `linux` & `windows`, 4-distro 9-gate black-box harness & rolling lab reports |
-| **Vantage Engine, 28-Sandbox Lab, PureIDE, Axiom** | **Proprietary (`exultia.tech`)** | Threat ingestion (311 sources), fix compiler, lab validation orchestrator, hosted APIs, PureIDE Cloud Builder, 2,000-question Axiom bank |
+| **Vantage Engine, 28-Sandbox Lab, PureIDE, Axiom** | **Hosted Cloud Service (`exultia.tech`)** | Threat ingestion (311 sources), fix compiler, lab validation orchestrator, hosted APIs, PureIDE Cloud Builder, 2,000-question Axiom bank |
 
 ## Supported Linux Distributions (`x86_64`)
 

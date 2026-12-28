@@ -981,12 +981,16 @@ class KineticDaemon:
             except Exception as e:
                 sys.stderr.write(f"[Kinetic Daemon Warning] Self-update check warning: {e}\n")
 
-        # 0b. Enforce continuous fleet entitlement downgrade on expired license keys
+        # 0b. Enforce entitlement downgrade only when no offline key and no account token is configured
         if not self.dry_run and not is_test_mode() and hasattr(self.engine, "verify_commercial_entitlement"):
             try:
                 if self.fullauto or int(self.ring or 0) != 0:
-                    ent_ok, _ent_meta, ent_msg = self.engine.verify_commercial_entitlement(require_fleet_tier=True)
-                    if not ent_ok:
+                    ent_ok, ent_meta, ent_msg = self.engine.verify_commercial_entitlement(require_fleet_tier=True)
+                    has_tok = (
+                        hasattr(self.engine, "has_configured_account_token")
+                        and self.engine.has_configured_account_token(token=self.token)
+                    )
+                    if not ent_ok and (ent_meta.get("expired") or not has_tok):
                         if self.fullauto:
                             sys.stderr.write(f"[Exultia License Gate] Disabling fullauto mode (entitlement invalid): {ent_msg}\n")
                             self.fullauto = False
@@ -1354,6 +1358,12 @@ class KineticDaemon:
             require_fleet_tier=True,
         )
         if ent_ok:
+            return ent_meta
+        if (
+            not ent_meta.get("expired")
+            and hasattr(self.engine, "has_configured_account_token")
+            and self.engine.has_configured_account_token(token=self.token)
+        ):
             return ent_meta
 
         self.engine.log_audit(

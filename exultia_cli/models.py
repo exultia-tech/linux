@@ -1037,7 +1037,7 @@ class PatchManagementPolicy:
     ai_endpoint_url: Optional[str] = None  # Optional corporate/custom LLM endpoint URL (e.g. https://llm.corp.internal/v1/chat/completions)
     ai_model_name: Optional[str] = None  # Optional model identifier for corporate LLM router
     ring: int = 0  # Deployment ring: 0 (Canary), 1 (Early Adopter), 2 (Production Fleet)
-    sync_interval: int = 14400  # Daemon poll interval in seconds (4h default keeps 1-2 Community hosts under 500 calls/mo)
+    sync_interval: int = 14400  # Daemon poll interval in seconds (4h default; lower intervals allowed with any free account token)
     vantage_feed_url: str = "https://exultia.tech/api/patches/feed"
     argent_feed_url: str = "https://exultia.tech/api/patches/feed"  # Deprecated legacy alias retained for backward config compat
     revert_drift: bool = True  # Automatically reconcile SOX/PCI or Industry-78 configuration drift during daemon cycles

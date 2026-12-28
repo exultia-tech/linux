@@ -63,9 +63,9 @@ class KineticWebhookListener:
                 )
             if not is_test_mode():
                 ent_ok, _ent_meta, ent_msg = self.engine.verify_commercial_entitlement(require_fleet_tier=True)
-                if not ent_ok:
+                if not ent_ok and not self.engine.has_configured_account_token():
                     raise PermissionError(
-                        f"[Exultia License Gate] Remote non-loopback webhook orchestration on '{host}' requires commercial fleet entitlement: {ent_msg}"
+                        f"[Exultia License Gate] Remote non-loopback webhook orchestration on '{host}' requires a free Exultia account token or offline license key: {ent_msg}"
                     )
         self.explicit_unauthenticated_test = (
             secret is None and is_test_mode()
@@ -228,12 +228,6 @@ class KineticWebhookListener:
                     return 400, {
                         "ok": False,
                         "error": "fullauto mode via webhook requires explicit 'confirm': true in request payload",
-                    }
-                ent_ok, _ent_meta, ent_msg = self.engine.verify_commercial_entitlement(require_fleet_tier=True)
-                if not ent_ok:
-                    return 403, {
-                        "ok": False,
-                        "error": f"[Exultia License Gate] fullauto mode via webhook requires commercial fleet entitlement: {ent_msg}",
                     }
                 res = self.engine.execute_fullauto_cycle(
                     confirm=True,

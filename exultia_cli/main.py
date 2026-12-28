@@ -1782,21 +1782,6 @@ def _cli_entry_impl(raw_argv: Optional[List[str]] = None):
         daemon.start()
 
     elif args.command == "schedule":
-        cron_expr_str = str(args.cron or "").strip()
-        cron_min_field = cron_expr_str.split()[0] if cron_expr_str else ""
-        is_sub_hourly_cron = False
-        if cron_min_field == "*" or "," in cron_min_field or "-" in cron_min_field:
-            is_sub_hourly_cron = True
-        elif cron_min_field.startswith("*/"):
-            try:
-                is_sub_hourly_cron = int(cron_min_field[2:]) < 60
-            except ValueError:
-                is_sub_hourly_cron = False
-        if is_sub_hourly_cron and not args.dry_run and not is_test_mode():
-            ent_ok, _ent_meta, ent_msg = engine.verify_commercial_entitlement(require_fleet_tier=True)
-            if not ent_ok:
-                sys.stderr.write(f"[Exultia License Gate] Sub-hourly schedule requires fleet entitlement: {ent_msg}\n")
-                sys.exit(1)
         res = engine.configure_system_scheduler(
             mode=args.mode,
             sync_cron=args.cron,

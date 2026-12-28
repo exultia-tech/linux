@@ -1889,6 +1889,24 @@ webhook_secret =
             "watermarkSignature": watermark_sig,
         }
 
+    def has_configured_account_token(self, token: Optional[str] = None) -> bool:
+        """Return True if a syntactically valid free or legacy Exultia account token is configured."""
+        tok = str(
+            token
+            or (getattr(self, "sideloaded_preferences", None) or {}).get("operator_token")
+            or os.environ.get("EXULTIA_OPERATOR_KEY")
+            or os.environ.get("EXULTIA_LICENSE_KEY")
+            or os.environ.get("EXULTIA_API_ID")
+            or ""
+        ).strip()
+        if not tok:
+            return False
+        return bool(
+            re.fullmatch(r"exultia_pat_[A-Za-z0-9._-]{16,}", tok)
+            or re.fullmatch(r"ex_free_[0-9a-fA-F]{16,}", tok)
+            or re.fullmatch(r"ex_ent_[0-9a-fA-F]{16,}", tok)
+        )
+
     def verify_commercial_entitlement(
         self,
         *,
@@ -1898,11 +1916,11 @@ webhook_secret =
         """
         License-key & PAT entitlement gate (protected under Elastic License 2.0 anti-circumvention):
           - Validates offline Ed25519-signed `/etc/exultia/license.key` (`exultia-license-v1`) or
-            authenticated `exultia_pat_*` / `ex_ent_*` credentials.
-          - When `require_fleet_tier=True` (e.g., commercial fleet mode, non-loopback orchestration
-            webhook, or custom remote HTTP/HTTPS feed/mirror redistribution), requires either a valid
-            non-expired Ed25519 offline license key or an authenticated `exultia_pat_*` / `ex_ent_*` token.
-          - Never-brick guarantee: an expired license key degrades cleanly to Community/baseline mode
+            authenticated `exultia_pat_*` / `ex_free_*` / `ex_ent_*` credentials.
+          - When `require_fleet_tier=True` (e.g., custom remote HTTP/HTTPS feed/mirror or non-loopback
+            orchestration webhook), callers require either a valid non-expired Ed25519 offline license
+            key or a configured free Exultia account token via `has_configured_account_token()`.
+          - Never-brick guarantee: an expired license key degrades cleanly to official baseline mode
             without breaking running host services or blocking `rollback`, `status`, or `drift audit`.
         """
         meta = self.get_license_metadata()
@@ -1928,7 +1946,7 @@ webhook_secret =
                 meta,
                 f"Exultia offline license key '{meta.get('licenseId')}' expired at {meta.get('expiresAt')}. "
                 "Existing host protections, read-only audits, and rollbacks remain active (never-brick policy); "
-                "renew at https://exultia.tech/pricing to resume commercial fleet or custom mirror sync.",
+                "configure a free exultia_pat_* token from https://exultia.tech/register to resume custom remote mirror sync.",
             )
 
         if meta.get("signedOfflineKeyValid"):
@@ -1947,7 +1965,7 @@ webhook_secret =
             meta.get("verificationStatus") == "server_watermark_ed25519_verified"
             and meta.get("nodeOriginVerified") is True
             and not meta.get("watermarkExpired")
-            and str(meta.get("tier") or "").lower() in ("team", "enterprise", "fleet", "paid")
+            and str(meta.get("tier") or "").lower() in ("team", "enterprise", "fleet", "paid", "free", "community", "donationware")
             and str(meta.get("watermarkSignature") or "").lower().startswith("ed25519:")
         ):
             return (True, meta, "Verified Ed25519 server license watermark configured.")
@@ -1956,14 +1974,14 @@ webhook_secret =
             re.fullmatch(r"ex_free_[0-9a-fA-F]{16,}", tok)
             or re.fullmatch(r"ex_ent_[0-9a-fA-F]{16,}", tok)
         ):
-            return (False, {**meta, "commercialEntitled": False}, "Community/API ID configured locally (unverified offline).")
+            return (False, {**meta, "commercialEntitled": False}, "Account API ID configured locally (unverified offline).")
 
         return (
             False,
             meta,
-            "Fleet & custom remote mirror modes require a valid signed Exultia offline license key "
-            "(/etc/exultia/license.key) or authenticated Personal Access Token (exultia_pat_*). "
-            "Provision a Community token (500 API calls/month, unlimited hosts) or Enterprise ($100/mo) plan at https://exultia.tech/pricing.",
+            "Custom remote feed/mirror modes require a free Exultia account token (exultia_pat_*) "
+            "or signed offline key (/etc/exultia/license.key). "
+            "Exultia is free forever — generate a token at https://exultia.tech/register.",
         )
 
     def _rotate_audit_file_if_needed(self) -> None:
@@ -6034,21 +6052,6 @@ webhook_secret =
             )
 
         target_os = self.detect_host_os(os_filter)
-        if not is_test_mode():
-            ent_ok, _ent_meta, ent_msg = self.verify_commercial_entitlement(
-                token=token,
-                require_fleet_tier=True,
-            )
-            if not ent_ok:
-                if not dry_run:
-                    self.log_audit("FULLAUTO_BLOCKED_LICENSE", f"FULLAUTO-{target_os.upper()}", "BLOCKED", ent_msg)
-                return {
-                    "fullauto": True,
-                    "confirmed": True,
-                    "status": "blocked_license_required",
-                    "target_os": target_os,
-                    "message": ent_msg,
-                }
         readiness = self.assess_dynamic_patch_readiness(simulated_metrics=simulated_metrics)
 
         if not readiness["ready_to_patch"]:
@@ -6760,7 +6763,7 @@ webhook_secret =
             return None
         if _is_custom_remote_http_url(base):
             ent_ok, _ent_meta, ent_msg = self.verify_commercial_entitlement(require_fleet_tier=True)
-            if not ent_ok:
+            if not ent_ok and not self.has_configured_account_token():
                 self.log_audit(
                     "LICENSE_ENTITLEMENT_REQUIRED",
                     "CUSTOM_REMOTE_MIRROR",
@@ -7051,7 +7054,7 @@ webhook_secret =
                 token=operator_key,
                 require_fleet_tier=True,
             )
-            if not ent_ok:
+            if not ent_ok and not self.has_configured_account_token(token=operator_key):
                 self.log_audit(
                     "LICENSE_ENTITLEMENT_REQUIRED",
                     "CUSTOM_REMOTE_FEED",

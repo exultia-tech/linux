@@ -6,7 +6,7 @@ Uses only Python stdlib + `cryptography` — zero Exultia code imported.
 Verifies:
   1. `SHA256SUMS.txt` on https://exultia.tech (or https://mirror.exultia.tech).
   2. `key_delegation.json` signature against the pinned Root Ed25519 key (`exultia-root-v1`).
-  3. `exultia.provenance.json` / `exultia.exe.provenance.json` DSSEv1 PAE Ed25519 signature.
+  3. `exultia.provenance.json` DSSEv1 PAE Ed25519 signature.
   4. Optional local binary SHA-256 comparison against the signed in-toto subject digest.
 """
 
@@ -187,9 +187,8 @@ def verify_artifact(artifact: str, trusted_keys: Dict[str, str], local_file: Opt
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify Exultia SLSA L2 DSSE attestations and compare local builds.")
-    parser.add_argument("--platform", choices=("linux", "windows", "all"), default="all")
+    parser.add_argument("--platform", choices=("linux", "all"), default="linux")
     parser.add_argument("--local-linux", default="")
-    parser.add_argument("--local-windows", default="")
     parser.add_argument("--strict-hash-match", action="store_true", help="Fail if local rebuild SHA-256 differs from published release.")
     args = parser.parse_args()
 
@@ -206,8 +205,6 @@ def main() -> int:
     targets = []
     if args.platform in ("linux", "all"):
         targets.append(("exultia", Path(args.local_linux) if args.local_linux else None))
-    if args.platform in ("windows", "all"):
-        targets.append(("exultia.exe", Path(args.local_windows) if args.local_windows else None))
 
     results = []
     for art, lp in targets:

@@ -481,8 +481,8 @@ def build_parser() -> argparse.ArgumentParser:
         prog=prog_name,
         parents=[root_common],
         description=(
-            "Exultia (shorthand: `xul`): Unified Autonomous Patching, Vantage Threat Feed Engine, "
-            "Exultia Unified Remediation Compiler & SOX/PCI Drift Sentinel.\n\n"
+            "Exultia (shorthand: `xul`): Source-Available Linux Autonomous Patching, Vantage Threat Feed Engine, "
+            "Deterministic Runtime Guards & 78-Control Compliance Drift Sentinel.\n\n"
             "5 Core Commands:\n"
             "  xul run                     Run autonomous daemon (--once for single sync, --profile safe|standard|autonomous)\n"
             "  xul patch [ID]              Apply CVE/UVI/OS fix, patch host (--tech, --livepatch, --drift), or --export script\n"
@@ -757,7 +757,7 @@ def build_parser() -> argparse.ArgumentParser:
     vp_parser = subparsers.add_parser("verify-provenance", parents=[common_parser])
     vp_parser.add_argument("--attestation", default=None, help="Local JSON file or HTTPS URL of In-Toto SLSA v1.0 DSSE attestation")
     vp_parser.add_argument("--artifact", default=None, help="Path to local binary/tarball to verify SHA-256 against attested subject")
-    vp_parser.add_argument("--artifact-name", default=None, help="Published artifact name for remote lookup (exultia, exultia.exe, exultia-linux.tar.gz)")
+    vp_parser.add_argument("--artifact-name", default=None, help="Published artifact name for remote lookup (exultia, exultia-linux.tar.gz)")
     vp_parser.add_argument("--pubkey", default=None, help="Optional 64-hex Ed25519 public key override")
 
     su_parser = subparsers.add_parser(

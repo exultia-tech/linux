@@ -50,4 +50,4 @@ Exact bit-for-bit SHA-256 equality with a published official release binary requ
 
 ## 3. Automated GitHub Actions Proof Hub
 
-All automated GitHub Actions verification runs—including live Root-delegated SLSA L2 DSSE release attestation checks, reproducible from-source builds of `exultia-tech/linux` and `exultia-tech/windows`, and 4-distro 9-gate black-box OS tests—are centralized in [`https://github.com/exultia-tech/demo/actions`](https://github.com/exultia-tech/demo/actions).
+All automated GitHub Actions verification runs—including live Root-delegated SLSA L2 DSSE release attestation checks, reproducible from-source builds of `exultia-tech/linux`, and 4-distro 9-gate black-box OS tests—are centralized in [`https://github.com/exultia-tech/demo/actions`](https://github.com/exultia-tech/demo/actions).
